@@ -58,10 +58,11 @@ class CarService : Service() {
         if (prefs.btOn) thread("bt") { btLoop() } else btState = OFF
         if (prefs.relayOn) thread("relay") { relayLoop() } else relayState = OFF
         CarSignals.start(this)
-        Watchdog.arm(this)
+        KeepAlive.armAll(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent == null) ProbeLog.i("Receiver restarted by Android (sticky)")
         if (intent?.action == ACTION_TEST_POPUP) {
             ProbeLog.i("Pop-up test armed: the card opens in 15 s. Switch to Waze now.")
             main.postDelayed({
@@ -71,10 +72,19 @@ class CarService : Service() {
         return START_STICKY
     }
 
+    /** Swiped away from recents or "clear all": schedule a restart in case the process goes with it. */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        ProbeLog.i("App task removed: restart scheduled")
+        KeepAlive.restartSoon(this, "task removed")
+        super.onTaskRemoved(rootIntent)
+    }
+
     override fun onDestroy() {
         stopped = true
         running = false
         ProbeLog.i("Service destroyed")
+        // Channel restarts start it again at once; anything else (a task killer) gets it back in seconds.
+        KeepAlive.restartSoon(this, "service destroyed")
         try { btServer?.close() } catch (e: Exception) { }
         try { httpServer?.close() } catch (e: Exception) { }
         super.onDestroy()
@@ -83,10 +93,22 @@ class CarService : Service() {
     private fun notification(): Notification {
         val b = if (Build.VERSION.SDK_INT >= 26) {
             val nm = getSystemService(NotificationManager::class.java)
-            nm.createNotificationChannel(NotificationChannel("car", "Send to Car receiver", NotificationManager.IMPORTANCE_MIN))
-            Notification.Builder(this, "car")
-        } else @Suppress("DEPRECATION") Notification.Builder(this)
-        return b.setSmallIcon(R.drawable.ic_send_car).setContentTitle("Send to Car is listening").setOngoing(true).build()
+            // LOW, not MIN: some ROMs treat a MIN foreground notification as hidden and stop the service sooner.
+            nm.deleteNotificationChannel("car")
+            nm.createNotificationChannel(NotificationChannel("receiver", "Send to Car receiver", NotificationManager.IMPORTANCE_LOW).apply {
+                setShowBadge(false)
+            })
+            Notification.Builder(this, "receiver")
+        } else @Suppress("DEPRECATION") Notification.Builder(this).setPriority(Notification.PRIORITY_LOW)
+        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        return b.setSmallIcon(R.drawable.ic_send_car)
+            .setContentTitle("Send to Car is listening")
+            .setContentText("Keeps running so places from your phone open right away")
+            .setContentIntent(open)
+            .setCategory(Notification.CATEGORY_SERVICE)
+            .setShowWhen(false)
+            .setOngoing(true)
+            .build()
     }
 
     private fun thread(name: String, body: () -> Unit) = Thread({
@@ -268,7 +290,10 @@ class WatchdogReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         ProbeLog.init(ctx)
         if (Prefs(ctx).role != Prefs.CAR) return
-        if (!CarService.running) { ProbeLog.i("Watchdog: service was not running, restarting"); CarService.start(ctx) }
+        if (!CarService.running) {
+            ProbeLog.i("Watchdog (${intent.getStringExtra("why") ?: "every minute"}): service was not running, restarting")
+            CarService.start(ctx)
+        }
     }
 }
 

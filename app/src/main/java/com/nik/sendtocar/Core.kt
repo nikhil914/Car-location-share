@@ -19,6 +19,8 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         ProbeLog.init(this)
+        // Any start of the app process (a wake broadcast, the job, notification access, a tap) brings the receiver up.
+        KeepAlive.syncComponents(this)
         if (Prefs(this).role == Prefs.CAR) CarService.start(this)
     }
 }
@@ -90,6 +92,16 @@ class Prefs(ctx: Context) {
     var relayOn: Boolean
         get() = sp.getBoolean("relayOn", true)
         set(v) = sp.edit().putBoolean("relayOn", v).apply()
+    /** Keep-running options: the "Navigation (Send to Car)" app-list entry, start on USB connect. */
+    var mapLauncher: Boolean
+        get() = sp.getBoolean("mapLauncher", true)
+        set(v) = sp.edit().putBoolean("mapLauncher", v).apply()
+    var usbWake: Boolean
+        get() = sp.getBoolean("usbWake", false)
+        set(v) = sp.edit().putBoolean("usbWake", v).apply()
+    var askedBattery: Boolean
+        get() = sp.getBoolean("askedBattery", false)
+        set(v) = sp.edit().putBoolean("askedBattery", v).apply()
     /** The place whose card was dismissed on the dashboard, so the hero goes back to standby. */
     var dismissedId: String?
         get() = sp.getString("dismissedId", null)

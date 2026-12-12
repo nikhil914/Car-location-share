@@ -22,6 +22,28 @@ offer **Navigate (Waze)** and **Other app** (pick any installed map app).
 Do this on both the phone and the car unit. Every release is signed with the same key, so
 updates install over the previous version.
 
+## Keeping the car receiver running
+
+The car side runs a foreground service with an ongoing notification, so Android treats it as
+in use. It comes back on its own in several ways:
+
+- Boot, quick boot and ignition-on broadcasts (FYT, GLSX, Microntek, MediaTek IPO), Bluetooth
+  reconnects, USB devices, time and time-zone changes.
+- A watchdog alarm every minute and a persisted job every 15 minutes. If the service is swiped
+  away or destroyed, a restart is scheduled within seconds.
+- **Notification access** (Settings → Receiver → Keep running): Android binds the app at boot and
+  restarts it. It reads no notifications.
+- **Navigation (Send to Car)** in the app list: starts the receiver, then opens the map app.
+  Pick it as the unit's navigation app so the NAVI button starts the receiver too.
+- Optional: **Start when a USB device connects**.
+
+The same screen asks to ignore battery optimisation and shows if background activity is allowed.
+FYT units force-stop every app that is not on their whitelist (`/oem/app/pwctl_config.xml`) when
+the ignition goes off. A force-stopped app can't restart itself, so the screen shows whether the
+app is on that list. Adding it (with the FYT Factory app or the unit's factory settings) is the
+surest fix. There are no wakeup alarms or wake locks: keeping the unit awake in sleep drains the
+car battery.
+
 ## How a place reaches the car
 
 The phone sends each place over three channels at once. The car uses whichever copy arrives
