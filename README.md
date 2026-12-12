@@ -53,7 +53,7 @@ first and ignores the rest.
 | --- | --- |
 | Wi-Fi | The car runs an HTTP server on port 47800. The phone tries the last known IP, then sweeps its local /24 networks (the hotspot). |
 | Bluetooth | The car listens on an RFCOMM socket. The phone connects only to the device chosen under **Car's Bluetooth** (the car shows its Android Bluetooth name under Settings → Receiver). |
-| Internet | An ntfy.sh topic named from the pairing code. The car acknowledges on `<topic>-ack` and catches up on places from the last 12 h. |
+| Internet | An ntfy.sh topic whose name is a hash of the pairing code. Messages are encrypted with AES-GCM under a key derived from the code, so the relay sees neither the code nor the places. The car acknowledges on `<topic>-ack` and catches up on places from the last 12 h. Phone and car must both run 0.7.0 or later to use it. |
 
 A place sent as a text file by Bluetooth file transfer can also be read on the car (car test 3).
 

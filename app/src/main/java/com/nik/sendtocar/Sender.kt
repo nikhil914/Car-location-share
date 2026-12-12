@@ -129,7 +129,7 @@ class Sender(ctx: Context) {
     private fun relay(m: Msg, body: String, progress: (String) -> Unit): String {
         val t0 = SystemClock.elapsedRealtime()
         val code = prefs.code
-        val r = try { Http.post(Wire.topicUrl(code), body) } catch (e: Exception) { return "no internet (${e.javaClass.simpleName})" }
+        val r = try { Http.post(Wire.topicUrl(code), RelayCrypto.seal(code, body)) } catch (e: Exception) { return "no internet (${e.javaClass.simpleName})" }
         if (r.code !in 200..299) return "relay error ${r.code}"
         progress("on the relay, waiting for the car…")
         repeat(10) {
@@ -213,9 +213,10 @@ object Report {
     fun sendToPhone(ctx: Context): String {
         val code = Prefs(ctx).carCode
         val stamp = System.currentTimeMillis()
-        val parts = build(ctx).chunked(3500)
+        // Sealing adds about a third (base64), so 2500 characters stays under ntfy's 4 KB limit.
+        val parts = build(ctx).chunked(2500)
         parts.forEachIndexed { i, p ->
-            val r = Http.post(Wire.topicUrl(code, "-report"), "R$stamp ${i + 1}/${parts.size}\n$p")
+            val r = Http.post(Wire.topicUrl(code, "-report"), RelayCrypto.seal(code, "R$stamp ${i + 1}/${parts.size}\n$p"))
             if (r.code !in 200..299) return "relay error ${r.code}"
         }
         return "sent ${parts.size} part(s). On the phone: Get car report."
@@ -225,7 +226,7 @@ object Report {
         val lines = Http.get(Wire.topicUrl(code, "-report/json?poll=1&since=1h")).body.lines().filter { it.isNotBlank() }
         val parts = lines.mapNotNull { l ->
             try { JSONObject(l).takeIf { it.optString("event") == "message" }?.optString("message") } catch (e: Exception) { null }
-        }.mapNotNull { msg ->
+        }.mapNotNull { RelayCrypto.open(code, it) }.mapNotNull { msg ->
             val head = msg.substringBefore('\n')
             val m = Regex("""R(\d+) (\d+)/(\d+)""").find(head) ?: return@mapNotNull null
             Triple(m.groupValues[1].toLong(), m.groupValues[2].toInt(), msg.substringAfter('\n'))
