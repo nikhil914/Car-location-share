@@ -232,7 +232,8 @@ class CarService : Service() {
                         val o = JSONObject(line)
                         if (o.optString("event") != "message") continue
                         prefs.relaySince = o.getString("id")
-                        val body = o.optString("message")
+                        val body = RelayCrypto.open(code, o.optString("message"))
+                        if (body == null) { ProbeLog.i("[relay] dropped a message that wasn't sealed with this car's code"); continue }
                         val reply = Inbox.handle(this, body, "internet relay")
                         Msg.fromJson(body)?.let { m ->
                             if (reply == "ok" || reply == "pong" || reply == "dup") {
