@@ -51,6 +51,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
@@ -80,6 +81,8 @@ fun CarApp(model: CarModel, actions: CarActions) {
     var surface by rememberSaveable { mutableStateOf(CarSurface.DASHBOARD) }
     var settingsTab by rememberSaveable { mutableStateOf(SettingsTab.DISPLAY) }
     LaunchedEffect(Unit) { while (true) { model.refresh(); delay(1500) } }
+    val ctx = LocalContext.current
+    LaunchedEffect(Unit) { KeepAlive.askOnce(ctx) }
     BackHandler(surface != CarSurface.DASHBOARD) { surface = CarSurface.DASHBOARD }
     val view = LocalView.current
     SideEffect {

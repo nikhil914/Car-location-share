@@ -10,6 +10,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Car side: asks once to be left out of battery optimisation so the receiver isn't stopped. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
@@ -133,10 +135,58 @@
         <!-- Downloads Google's QR scanner module at install instead of on first use. -->
         <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui" />
 
+        <!-- stopWithTask=false: swiping the app away or "clear all" doesn't stop the receiver. -->
         <service
             android:name=".CarService"
             android:exported="false"
+            android:stopWithTask="false"
             android:foregroundServiceType="connectedDevice" />
+
+        <!-- Keep-running layers, see KeepAlive.kt. -->
+        <service
+            android:name=".KeepAliveJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service
+            android:name=".KeepAliveListener"
+            android:exported="true"
+            android:label="Send to Car (keeps the receiver running)"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+        <!-- App-list entry "Navigation (Send to Car)": starts the receiver and opens the map app.
+             Enabled on the car only (KeepAlive.syncComponents). -->
+        <activity
+            android:name=".MapLauncherActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="com.nik.sendtocar.launcher"
+            android:label="Navigation (Send to Car)"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- Optional (off by default): Android opens this when a USB device connects, even after the
+             unit force-stopped the app. Shows nothing. -->
+        <activity
+            android:name=".UsbWakeActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="com.nik.sendtocar.usb"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+            </intent-filter>
+            <meta-data android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" android:resource="@xml/usb_any_device" />
+        </activity>
 
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>
@@ -148,6 +198,23 @@
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
                 <action android:name="android.bluetooth.adapter.action.STATE_CHANGED" />
+                <!-- Also exempt from Android 8's background limits: Bluetooth audio/phone link back,
+                     time zone from the network, USB devices coming back after wake. -->
+                <action android:name="android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED" />
+                <action android:name="android.bluetooth.headset.profile.action.CONNECTION_STATE_CHANGED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+                <!-- Head-unit ignition (ACC on) and quick-boot broadcasts: FYT, GLSX, Microntek, MediaTek IPO.
+                     Delivered only if the firmware sends them to background apps; free to listen for. -->
+                <action android:name="com.fyt.boot.ACCON" />
+                <action android:name="com.glsx.boot.ACCON" />
+                <action android:name="com.cayboy.action.ACC_ON" />
+                <action android:name="com.carboy.action.ACC_ON" />
+                <action android:name="com.microntek.startApp" />
+                <action android:name="android.intent.action.BOOT_IPO" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.USER_PRESENT" />
+                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
             </intent-filter>
             <intent-filter>
                 <!-- USB stick or SD card mounted after wake. -->

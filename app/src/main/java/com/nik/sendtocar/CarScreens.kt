@@ -360,16 +360,56 @@ private fun ColumnScope.ReceiverPage(model: CarModel, actions: CarActions) {
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: Exception) { ProbeLog.i("Can't make Bluetooth visible: $e") }
     }
-    Section("Background")
-    InfoRow(
-        if (CarService.running) "Receiver running since ${DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(CarService.startedAt))}. " +
-            "It starts at boot, and a watchdog brings it back within a minute if the unit stops it."
-        else "Receiver is not running. Opening this screen starts it.",
-    )
+    KeepRunningSection(model)
     val overlay = Overlay.allowed(ctx)
     ToggleRow(
         "Open the card over other apps", if (overlay) "Allowed (Display over other apps)" else "Off. Needed on Android 10 and newer, tap to allow", overlay,
     ) { actions.openOverlaySettings() }
+}
+
+/** Every way the receiver comes back after the unit stops it, with the state of each and a tap to fix it. */
+@Composable
+private fun ColumnScope.KeepRunningSection(model: CarModel) {
+    val ctx = LocalContext.current
+    val prefs = Prefs(ctx)
+    @Suppress("UNUSED_VARIABLE") val tick = model.now // re-check after coming back from a settings screen
+    var options by remember { mutableStateOf(0) } // bumps after a toggle so the rows re-read prefs
+    @Suppress("UNUSED_VARIABLE") val toggled = options
+    Section("Keep running", "The receiver runs all the time with a notification, starts at boot and ignition on, " +
+        "and a watchdog brings it back within a minute. Turn on everything below for the best chance.")
+    InfoRow(
+        if (CarService.running) "Receiver running since ${DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(CarService.startedAt))}."
+        else "Receiver is not running. Opening this screen starts it.",
+    )
+    val battery = KeepAlive.batteryExempt(ctx)
+    ToggleRow("Ignore battery optimisation", if (battery) "Done" else "Tap and allow, so Android doesn't pause the receiver", battery) {
+        KeepAlive.open(ctx, KeepAlive.batteryIntent(ctx))
+    }
+    val bg = KeepAlive.backgroundAllowed(ctx)
+    ToggleRow("Background activity allowed", if (bg) "Allowed" else "Restricted: tap, then Battery, and allow background activity", bg) {
+        KeepAlive.open(ctx, KeepAlive.appDetailsIntent(ctx))
+    }
+    val listener = KeepAlive.listenerEnabled(ctx)
+    ToggleRow(
+        "Notification access", if (listener) "On: Android itself restarts the receiver" else "Tap and turn on Send to Car. It reads nothing; it lets Android restart the receiver",
+        listener,
+    ) { KeepAlive.open(ctx, KeepAlive.listenerIntent()) }
+    ToggleRow(
+        "\"Navigation (Send to Car)\" in the app list",
+        "Starts the receiver, then opens ${Nav.label(ctx)}. Use it instead of the ${Nav.label(ctx)} icon, and pick it as the unit's navigation app (NAVI button)",
+        prefs.mapLauncher,
+    ) { prefs.mapLauncher = it; KeepAlive.syncComponents(ctx); options++ }
+    ToggleRow(
+        "Start when a USB device connects",
+        "Works even after the unit force-stops apps. Android may ask once which app to open: tick Always for Send to Car",
+        prefs.usbWake,
+    ) { prefs.usbWake = it; KeepAlive.syncComponents(ctx); options++ }
+    InfoRow("Whitelist: ${KeepAlive.fytWhitelist(ctx)}.")
+    InfoRow(
+        "FYT units force-stop apps that aren't on their whitelist when the ignition goes off, and then nothing inside the app can " +
+            "restart it. If the log shows long gaps, add com.nik.sendtocar to the unit's \"apps not killed at sleep\" list " +
+            "(FYT Factory app, or the factory settings of some firmwares).",
+    )
 }
 
 @android.annotation.SuppressLint("MissingPermission")
