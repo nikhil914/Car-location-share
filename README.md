@@ -93,7 +93,7 @@ sheet that closes itself a few seconds after the car confirms.
 
 Auto decides night by the best signal the unit has: the headlights (FYT `com.syu.ms` illumination
 wire, as in CarRadio), then the system night mode, then the light sensor, then sunset to sunrise
-at the car's GPS position (Abu Dhabi until it has a fix).
+computed for Abu Dhabi (the app doesn't use the GPS).
 
 To add a theme, add a `Palette` in `Palettes.kt` and a `ThemeOption` that returns it from
 `Palettes.of`. `PaletteTest` checks every palette: primary text and the Start navigation label

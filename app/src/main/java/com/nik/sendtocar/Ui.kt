@@ -116,8 +116,6 @@ class MainActivity : ComponentActivity() {
         CarService.start(this)
         val wanted = mutableListOf<String>()
         if (Build.VERSION.SDK_INT in 23..32) wanted += Manifest.permission.READ_EXTERNAL_STORAGE
-        // Distance and bearing to the place on the dashboard, and the sunset time for the Auto theme.
-        if (Build.VERSION.SDK_INT <= 30) wanted += Manifest.permission.ACCESS_FINE_LOCATION
         if (Build.VERSION.SDK_INT >= 33) wanted += Manifest.permission.POST_NOTIFICATIONS
         wanted.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }.takeIf { it.isNotEmpty() }
             ?.let { requestPermissions(it.toTypedArray(), 1) }

@@ -11,7 +11,7 @@ import kotlin.math.tan
  * sunset to sunrise.
  */
 object DayNight {
-    /** Abu Dhabi: where the sun is computed until the unit has a GPS fix. */
+    /** Abu Dhabi: where the sun is computed (the app never asks the GPS). */
     const val DEFAULT_LAT = 24.4539
     const val DEFAULT_LON = 54.3773
     /** Light-sensor hysteresis in lux, so dusk doesn't flicker the screen. */
