@@ -17,7 +17,7 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <!-- Phone side: finds the car's Bluetooth by the name in the pairing QR. -->
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
-    <!-- Phone (Android ≤ 11): Bluetooth discovery. Car: distance to the place and sunset time. -->
+    <!-- Phone only (Android ≤ 11): Bluetooth discovery needs it. The car side never asks for it or uses GPS. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />

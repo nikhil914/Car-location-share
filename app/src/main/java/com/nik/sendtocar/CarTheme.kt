@@ -31,9 +31,8 @@ object CarLook {
     fun isNight(ctx: Context): Boolean {
         val systemNight = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val cal = Calendar.getInstance()
-        val here = CarLocation.last
         val sun = DayNight.sunTimes(
-            cal.get(Calendar.DAY_OF_YEAR), here?.latitude ?: DayNight.DEFAULT_LAT, here?.longitude ?: DayNight.DEFAULT_LON,
+            cal.get(Calendar.DAY_OF_YEAR), DayNight.DEFAULT_LAT, DayNight.DEFAULT_LON,
             TimeZone.getDefault().getOffset(cal.timeInMillis) / 60_000,
         )
         val now = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)

@@ -46,7 +46,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -243,27 +242,11 @@ fun LocationCard(model: CarModel, modifier: Modifier = Modifier, onPair: () -> U
                 style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            DistanceLine(p.place, model.here)
             Spacer(Modifier.weight(1f))
             PrimaryButton("Start navigation", "in ${s.navLabel}", CarIcons.NearMe, Modifier.fillMaxWidth()) { model.navigate(p.place) }
             Spacer(Modifier.height(Touch.gap))
             QuickActionsRow(model, p)
         }
-    }
-}
-
-@Composable
-private fun DistanceLine(place: Place, here: android.location.Location?) {
-    if (here == null || !place.hasCoords) return
-    val r = FloatArray(2)
-    android.location.Location.distanceBetween(here.latitude, here.longitude, place.lat!!, place.lon!!, r)
-    Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(CarIcons.Navigation, null, Modifier.size(24.dp).rotate(r[1]), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.width(8.dp))
-        Text(
-            "${CarFormat.distance(r[0])} ${CarFormat.compass(r[1])} as the crow flies",
-            style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

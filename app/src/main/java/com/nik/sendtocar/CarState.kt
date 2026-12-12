@@ -1,17 +1,10 @@
 package com.nik.sendtocar
 
-import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
-import android.content.pm.PackageManager
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
-import android.location.Location
-import android.location.LocationListener
-import android.location.LocationManager
-import android.os.Bundle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -89,15 +82,10 @@ object CarFormat {
     fun coords(p: Place): String = if (p.hasCoords) "%.5f, %.5f".format(p.lat, p.lon) else p.query ?: p.name
 }
 
-/** The car's own position, for distance and bearing, and for the Auto theme's sunset time. */
-object CarLocation {
-    @Volatile var last: Location? = null
-}
-
 /**
  * Holds [LocationReceiverUiState] for the car screens. The receiver runs in [CarService] on other
  * threads, so the screen re-reads its state on a short tick ([refresh]) rather than subscribing.
- * Also owns the GPS and light-sensor listeners while a car screen is visible.
+ * Also owns the light-sensor listener while a car screen is visible. No GPS: it upset the unit's own GPS.
  */
 class CarModel(ctx: Context) {
     private val ctx = ctx.applicationContext
@@ -105,7 +93,6 @@ class CarModel(ctx: Context) {
 
     var state by mutableStateOf(LocationReceiverUiState()); private set
     var palette by mutableStateOf(CarLook.palette(ctx)); private set
-    var here by mutableStateOf(CarLocation.last); private set
     var now by mutableStateOf(System.currentTimeMillis()); private set
 
     fun refresh() {
@@ -180,44 +167,21 @@ class CarModel(ctx: Context) {
 
     // ---- Sensors while visible
 
-    private val lm get() = ctx.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
     private val sm get() = ctx.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
-    private var locating = false
-
-    private val locationListener = object : LocationListener {
-        override fun onLocationChanged(l: Location) { CarLocation.last = l; here = l }
-        @Deprecated("Deprecated in Java") override fun onStatusChanged(p: String?, s: Int, e: Bundle?) {}
-        override fun onProviderEnabled(p: String) {}
-        override fun onProviderDisabled(p: String) {}
-    }
 
     private val lightListener = object : SensorEventListener {
         override fun onSensorChanged(e: SensorEvent) { CarLook.lux = e.values.firstOrNull() }
         override fun onAccuracyChanged(s: Sensor?, a: Int) {}
     }
 
-    @SuppressLint("MissingPermission")
     fun resume() {
         refresh()
         sm?.getDefaultSensor(Sensor.TYPE_LIGHT)?.let { sm?.registerListener(lightListener, it, SensorManager.SENSOR_DELAY_NORMAL) }
-        if (locating || ctx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
-        val m = lm ?: return
-        try {
-            val best = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
-                .filter { m.isProviderEnabled(it) }.mapNotNull { m.getLastKnownLocation(it) }.maxByOrNull { it.time }
-            if (best != null) { CarLocation.last = best; here = best }
-            for (p in listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)) {
-                if (m.allProviders.contains(p)) m.requestLocationUpdates(p, 5_000L, 25f, locationListener)
-            }
-            locating = true
-        } catch (e: Exception) { ProbeLog.i("Location unavailable: $e") }
     }
 
     fun pause() {
         try { sm?.unregisterListener(lightListener) } catch (e: Exception) { }
         CarLook.lux = null
-        if (locating) try { lm?.removeUpdates(locationListener) } catch (e: Exception) { }
-        locating = false
     }
 
     companion object {
