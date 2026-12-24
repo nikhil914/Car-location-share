@@ -81,11 +81,10 @@ object KeepAlive {
     fun batteryExempt(ctx: Context): Boolean = Build.VERSION.SDK_INT < 23 ||
         (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(ctx.packageName)
 
-    @android.annotation.SuppressLint("BatteryLife")
+    // The system list, not the direct "allow?" dialog: that one needs REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+    // which Google Play allows only for a few kinds of app.
     fun batteryIntent(ctx: Context): Intent =
-        if (Build.VERSION.SDK_INT >= 23 && !batteryExempt(ctx))
-            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}"))
-        else Intent(if (Build.VERSION.SDK_INT >= 23) Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS else Settings.ACTION_SETTINGS)
+        Intent(if (Build.VERSION.SDK_INT >= 23) Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS else Settings.ACTION_SETTINGS)
 
     // ---- Android 8 "background activity" switch (app op RUN_IN_BACKGROUND), Android 9+ background restriction
 
@@ -151,14 +150,6 @@ object KeepAlive {
                 PackageManager.DONT_KILL_APP,
             )
         } catch (e: Exception) { ProbeLog.i("Can't switch ${cls.simpleName}: $e") }
-    }
-
-    /** First time the car screen opens: ask for the battery exemption once (a system dialog). */
-    fun askOnce(ctx: Context) {
-        val prefs = Prefs(ctx)
-        if (prefs.askedBattery || batteryExempt(ctx)) return
-        prefs.askedBattery = true
-        open(ctx, batteryIntent(ctx))
     }
 
     fun open(ctx: Context, i: Intent) {

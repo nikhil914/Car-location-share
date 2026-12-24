@@ -10,8 +10,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Car side: asks once to be left out of battery optimisation so the receiver isn't stopped. -->
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
@@ -20,7 +18,6 @@
     <!-- Phone only (Android ≤ 11): Bluetooth discovery needs it. The car side never asks for it or uses GPS. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <!-- "Display over other apps": lets the car side open its card from the background on Android 10+. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- Car side: reads files that arrive by Bluetooth file transfer. -->
@@ -47,6 +44,7 @@
     <application
         android:name=".App"
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="Send to Car"
         android:theme="@android:style/Theme.Material"
@@ -129,7 +127,7 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
-            android:taskAffinity="com.nik.sendtocar.takeover"
+            android:taskAffinity="com.redbrickdev.sendtocar.takeover"
             android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
 
         <!-- Downloads Google's QR scanner module at install instead of on first use. -->
@@ -164,7 +162,7 @@
             android:exported="true"
             android:excludeFromRecents="true"
             android:noHistory="true"
-            android:taskAffinity="com.nik.sendtocar.launcher"
+            android:taskAffinity="com.redbrickdev.sendtocar.launcher"
             android:label="Navigation (Send to Car)"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
@@ -180,7 +178,7 @@
             android:exported="true"
             android:excludeFromRecents="true"
             android:noHistory="true"
-            android:taskAffinity="com.nik.sendtocar.usb"
+            android:taskAffinity="com.redbrickdev.sendtocar.usb"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
                 <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />

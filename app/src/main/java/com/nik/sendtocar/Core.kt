@@ -57,9 +57,10 @@ class Prefs(ctx: Context) {
     var carBtName: String?
         get() = sp.getString("carBtName", null)
         set(v) = sp.edit().putString("carBtName", v).apply()
+    // Message ids belong to a topic; the key changed with the hashed relay topic in 0.7.0.
     var relaySince: String
-        get() = sp.getString("relaySince", "12h") ?: "12h"
-        set(v) = sp.edit().putString("relaySince", v).apply()
+        get() = sp.getString("relaySinceV2", "12h") ?: "12h"
+        set(v) = sp.edit().putString("relaySinceV2", v).apply()
     var lastBeat: Long
         get() = sp.getLong("lastBeat", 0)
         set(v) = sp.edit().putLong("lastBeat", v).apply()
@@ -99,9 +100,6 @@ class Prefs(ctx: Context) {
     var usbWake: Boolean
         get() = sp.getBoolean("usbWake", false)
         set(v) = sp.edit().putBoolean("usbWake", v).apply()
-    var askedBattery: Boolean
-        get() = sp.getBoolean("askedBattery", false)
-        set(v) = sp.edit().putBoolean("askedBattery", v).apply()
     /** The place whose card was dismissed on the dashboard, so the hero goes back to standby. */
     var dismissedId: String?
         get() = sp.getString("dismissedId", null)
@@ -169,7 +167,7 @@ object Wire {
     const val PORT = 47800
     val BT_UUID: UUID = UUID.fromString("6f1c1a52-8c1e-4a3e-9d4e-5e6d2c0b7a11")
     private const val NTFY = "https://ntfy.sh"
-    fun topicUrl(code: String, suffix: String = "") = "$NTFY/stc-${code.lowercase(Locale.US)}$suffix"
+    fun topicUrl(code: String, suffix: String = "") = "$NTFY/${RelayCrypto.topic(code)}$suffix"
 }
 
 /** Tiny blocking HTTP helpers; every caller is already on a background thread. */

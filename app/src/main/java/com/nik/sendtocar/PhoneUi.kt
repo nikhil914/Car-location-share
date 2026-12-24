@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -87,7 +88,7 @@ fun PhoneApp(state: PhoneState, actions: PhoneActions) = PhoneTheme {
     val prefs = Prefs(ctx)
     val paired = prefs.phoneCode.length == 8
     Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState())
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeDrawingPadding().verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -156,7 +157,7 @@ private fun PairCard(prefs: Prefs, actions: PhoneActions) = Card {
 @Composable
 private fun SendCard(actions: PhoneActions) = Card {
     CardTitle("Send a place", CarIcons.NearMe)
-    Hint("In Google Maps, WhatsApp or Waze tap Share → Send to car. Or copy a link or address and:")
+    Hint("In a map app, browser or chat, tap Share → Send to car. Or copy a link or address and:")
     Spacer(Modifier.height(16.dp))
     AccentButton("Send the copied link", CarIcons.Copy, Modifier.fillMaxWidth(), actions.sendCopied)
 }
@@ -264,7 +265,7 @@ private fun DiagnosticsCard(state: PhoneState, actions: PhoneActions, paired: Bo
 @Composable
 fun RoleChooser(onCar: () -> Unit, onPhone: () -> Unit) = PhoneTheme {
     Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(24.dp),
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeDrawingPadding().padding(24.dp),
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(CarIcons.PhoneLink, null, Modifier.size(56.dp), tint = LocalPalette.current.highlight.c())

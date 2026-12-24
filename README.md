@@ -22,6 +22,17 @@ offer **Navigate (Waze)** and **Other app** (pick any installed map app).
 Do this on both the phone and the car unit. Every release is signed with the same key, so
 updates install over the previous version.
 
+1.0.0 changed the package to `com.redbrickdev.sendtocar` (the Google Play package). Android treats it
+as a new app, so 0.x does not update to it: install 1.0.0, pair again, uninstall the old app.
+
+## Google Play
+
+The Play listing, graphics, App content answers and the Play Console steps are in [`play/`](play/)
+(start with [`play/CHECKLIST.md`](play/CHECKLIST.md)). The Play app uses the same package and,
+with Play App Signing set up from the original key, the same signature, so Play and Obtainium
+installs update each other. CI signs the Play bundle with the separate upload key from the
+`RELEASE_*` secrets. Privacy policy: https://nikhil914.github.io/send-to-car/privacy/
+
 ## Keeping the car receiver running
 
 The car side runs a foreground service with an ongoing notification, so Android treats it as
@@ -37,7 +48,7 @@ in use. It comes back on its own in several ways:
   Pick it as the unit's navigation app so the NAVI button starts the receiver too.
 - Optional: **Start when a USB device connects**.
 
-The same screen asks to ignore battery optimisation and shows if background activity is allowed.
+The same screen opens the battery optimisation list (pick Send to Car, Don't optimise) and shows if background activity is allowed.
 FYT units force-stop every app that is not on their whitelist (`/oem/app/pwctl_config.xml`) when
 the ignition goes off. A force-stopped app can't restart itself, so the screen shows whether the
 app is on that list. Adding it (with the FYT Factory app or the unit's factory settings) is the
@@ -53,7 +64,7 @@ first and ignores the rest.
 | --- | --- |
 | Wi-Fi | The car runs an HTTP server on port 47800. The phone tries the last known IP, then sweeps its local /24 networks (the hotspot). |
 | Bluetooth | The car listens on an RFCOMM socket. The phone connects only to the device chosen under **Car's Bluetooth** (the car shows its Android Bluetooth name under Settings → Receiver). |
-| Internet | An ntfy.sh topic named from the pairing code. The car acknowledges on `<topic>-ack` and catches up on places from the last 12 h. |
+| Internet | An ntfy.sh topic whose name is a hash of the pairing code. Messages are encrypted with AES-GCM under a key derived from the code, so the relay sees neither the code nor the places. The car acknowledges on `<topic>-ack` and catches up on places from the last 12 h. Phone and car must both run 0.7.0 or later to use it. |
 
 A place sent as a text file by Bluetooth file transfer can also be read on the car (car test 3).
 
@@ -111,5 +122,13 @@ Bump `versionCode` and `versionName` in `app/build.gradle.kts` and push to `main
 builds, signs and publishes release `v<versionName>` if it doesn't exist yet.
 
 Signing needs two repository secrets (Settings → Secrets and variables → Actions):
-`SIGNING_KEYSTORE_BASE64` and `SIGNING_PASSWORD`. Without them, CI still builds a debug-signed
+`SIGNING_KEYSTORE_BASE64` and `SIGNING_PASSWORD` (the APK key). The Play bundle uses `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD` when set. Without them, CI still builds a debug-signed
 APK as an artifact but publishes no release.
+
+With the key present, CI also builds the signed Play bundle and uploads it with R8's
+`mapping.txt` as the **SendToCar-play-bundle** artifact (kept 90 days). Google Play refuses a
+`versionCode` it has already seen, so bump it for every upload.
+
+Store screenshots: run the **Play screenshots** workflow. It starts a 1280 x 720 Android 8.1
+"head unit" emulator and an Android 16 phone emulator, sends places from the phone to the car, and
+pushes the shots and QA checks to the `play-screenshots-output` branch.

@@ -135,6 +135,8 @@ object Alerts {
             .setContentText("From your phone ($via)")
             .setCategory(Notification.CATEGORY_NAVIGATION)
             .setContentIntent(card)
+            // Opens the card on the Android 8 unit. Newer Android shows a heads-up notification instead,
+            // since Play keeps USE_FULL_SCREEN_INTENT for alarm and calling apps.
             .setFullScreenIntent(card, true)
             .setAutoCancel(true)
             .addAction(Notification.Action.Builder(null as android.graphics.drawable.Icon?, "Navigate (${Nav.label(ctx)})", go).build())
