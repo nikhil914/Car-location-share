@@ -9,16 +9,16 @@ plugins {
 // (works on the Android 8.1 unit); so are the phone screens.
 android {
     namespace = "com.nik.sendtocar"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.nik.sendtocar"
         minSdk = 23
-        targetSdk = 34
+        targetSdk = 36
         // Bump both for every release: CI publishes v<versionName> when that tag doesn't exist yet,
-        // and Obtainium updates from those releases.
-        versionCode = 11
-        versionName = "0.7.0"
+        // and Obtainium updates from those releases. Google Play also refuses a versionCode it has seen.
+        versionCode = 12
+        versionName = "1.0.0"
     }
 
     // Release key comes from CI secrets (SIGNING_KEYSTORE_BASE64 / SIGNING_PASSWORD), never from git.
@@ -42,6 +42,11 @@ android {
             // Without the key (forks, local builds) the release APK is debug-signed: fine to try, not to update.
             signingConfig = if (keystore != null) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
+    }
+
+    // The Play bundle is never debug-signed.
+    tasks.matching { it.name == "bundleRelease" }.configureEach {
+        doFirst { if (keystore == null) throw GradleException("bundleRelease needs SIGNING_KEYSTORE and SIGNING_PASSWORD") }
     }
 
     compileOptions {

@@ -100,9 +100,6 @@ class Prefs(ctx: Context) {
     var usbWake: Boolean
         get() = sp.getBoolean("usbWake", false)
         set(v) = sp.edit().putBoolean("usbWake", v).apply()
-    var askedBattery: Boolean
-        get() = sp.getBoolean("askedBattery", false)
-        set(v) = sp.edit().putBoolean("askedBattery", v).apply()
     /** The place whose card was dismissed on the dashboard, so the hero goes back to standby. */
     var dismissedId: String?
         get() = sp.getString("dismissedId", null)

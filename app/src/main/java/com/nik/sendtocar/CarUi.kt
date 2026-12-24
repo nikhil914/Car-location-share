@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -50,7 +51,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
@@ -80,8 +80,6 @@ fun CarApp(model: CarModel, actions: CarActions) {
     var surface by rememberSaveable { mutableStateOf(CarSurface.DASHBOARD) }
     var settingsTab by rememberSaveable { mutableStateOf(SettingsTab.DISPLAY) }
     LaunchedEffect(Unit) { while (true) { model.refresh(); delay(1500) } }
-    val ctx = LocalContext.current
-    LaunchedEffect(Unit) { KeepAlive.askOnce(ctx) }
     BackHandler(surface != CarSurface.DASHBOARD) { surface = CarSurface.DASHBOARD }
     val view = LocalView.current
     SideEffect {
@@ -91,7 +89,7 @@ fun CarApp(model: CarModel, actions: CarActions) {
     }
 
     CarTheme(model.palette) {
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeDrawingPadding()) {
             when (surface) {
                 CarSurface.DASHBOARD -> DashboardScreen(
                     model,

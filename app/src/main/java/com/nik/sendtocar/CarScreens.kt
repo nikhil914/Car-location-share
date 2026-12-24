@@ -382,7 +382,7 @@ private fun ColumnScope.KeepRunningSection(model: CarModel) {
         else "Receiver is not running. Opening this screen starts it.",
     )
     val battery = KeepAlive.batteryExempt(ctx)
-    ToggleRow("Ignore battery optimisation", if (battery) "Done" else "Tap and allow, so Android doesn't pause the receiver", battery) {
+    ToggleRow("Ignore battery optimisation", if (battery) "Done" else "Tap, pick All apps, then Send to Car and Don't optimise", battery) {
         KeepAlive.open(ctx, KeepAlive.batteryIntent(ctx))
     }
     val bg = KeepAlive.backgroundAllowed(ctx)

@@ -1,7 +1,11 @@
 package com.nik.sendtocar
 
+import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration
+import android.os.Build
+import android.view.View
+import android.view.WindowInsetsController
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -11,8 +15,10 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -122,7 +128,24 @@ fun CarTheme(palette: Palette, phone: Boolean = false, content: @Composable () -
         secondaryContainer = palette.raised.c(), onSecondaryContainer = palette.text.c(),
         error = palette.bad.c(),
     )
+    val view = LocalView.current
+    SideEffect { (view.context as? Activity)?.let { lightBars(it, !palette.dark) } }
     MaterialTheme(colorScheme = scheme, typography = if (phone) PhoneType else CarType, shapes = CarShapes) {
         CompositionLocalProvider(LocalPalette provides palette, LocalContentColor provides palette.text.c()) { content() }
+    }
+}
+
+/** Dark status and navigation bar icons on light themes (Android 15+ draws every screen edge to edge). */
+@Suppress("DEPRECATION")
+private fun lightBars(activity: Activity, light: Boolean) {
+    val w = activity.window
+    if (Build.VERSION.SDK_INT >= 30) {
+        val mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        w.insetsController?.setSystemBarsAppearance(if (light) mask else 0, mask)
+    } else if (Build.VERSION.SDK_INT >= 23) {
+        var flags = w.decorView.systemUiVisibility
+        flags = if (light) flags or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR else flags and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
+        if (Build.VERSION.SDK_INT >= 26) flags = if (light) flags or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else flags and View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv()
+        w.decorView.systemUiVisibility = flags
     }
 }
