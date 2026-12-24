@@ -22,6 +22,13 @@ offer **Navigate (Waze)** and **Other app** (pick any installed map app).
 Do this on both the phone and the car unit. Every release is signed with the same key, so
 updates install over the previous version.
 
+## Google Play
+
+The Play listing, graphics, App content answers and the Play Console steps are in [`play/`](play/)
+(start with [`play/CHECKLIST.md`](play/CHECKLIST.md)). The Play app uses the same package and,
+with Play App Signing set up from this key, the same signature, so Play and Obtainium installs
+update each other. Privacy policy: https://nikhil914.github.io/send-to-car/privacy/
+
 ## Keeping the car receiver running
 
 The car side runs a foreground service with an ongoing notification, so Android treats it as
@@ -37,7 +44,7 @@ in use. It comes back on its own in several ways:
   Pick it as the unit's navigation app so the NAVI button starts the receiver too.
 - Optional: **Start when a USB device connects**.
 
-The same screen asks to ignore battery optimisation and shows if background activity is allowed.
+The same screen opens the battery optimisation list (pick Send to Car, Don't optimise) and shows if background activity is allowed.
 FYT units force-stop every app that is not on their whitelist (`/oem/app/pwctl_config.xml`) when
 the ignition goes off. A force-stopped app can't restart itself, so the screen shows whether the
 app is on that list. Adding it (with the FYT Factory app or the unit's factory settings) is the
@@ -113,3 +120,11 @@ builds, signs and publishes release `v<versionName>` if it doesn't exist yet.
 Signing needs two repository secrets (Settings → Secrets and variables → Actions):
 `SIGNING_KEYSTORE_BASE64` and `SIGNING_PASSWORD`. Without them, CI still builds a debug-signed
 APK as an artifact but publishes no release.
+
+With the key present, CI also builds the signed Play bundle and uploads it with R8's
+`mapping.txt` as the **SendToCar-play-bundle** artifact (kept 90 days). Google Play refuses a
+`versionCode` it has already seen, so bump it for every upload.
+
+Store screenshots: run the **Play screenshots** workflow. It starts a 1280 x 720 Android 8.1
+"head unit" emulator and an Android 16 phone emulator, sends places from the phone to the car, and
+pushes the shots and QA checks to the `play-screenshots-output` branch.

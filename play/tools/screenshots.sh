@@ -44,6 +44,10 @@ sleep 2
 CODE=$($UI $C grep '[A-Z2-9]{4}-[A-Z2-9]{4}' 20 | tr -d -)
 echo "Pairing code: $CODE"
 [ ${#CODE} -eq 8 ] || fail "pairing code not found"
+# Store shots name no other company's app: the car asks which map app to open.
+$UI $C tap "Navigation" || fail "navigation tab"
+$UI $C tap "Ask every time" || fail "ask every time"
+sleep 1
 adb -s $C shell input keyevent 4
 sleep 2
 endstep

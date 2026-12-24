@@ -157,7 +157,7 @@ private fun PairCard(prefs: Prefs, actions: PhoneActions) = Card {
 @Composable
 private fun SendCard(actions: PhoneActions) = Card {
     CardTitle("Send a place", CarIcons.NearMe)
-    Hint("In Google Maps, WhatsApp or Waze tap Share → Send to car. Or copy a link or address and:")
+    Hint("In a map app, browser or chat, tap Share → Send to car. Or copy a link or address and:")
     Spacer(Modifier.height(16.dp))
     AccentButton("Send the copied link", CarIcons.Copy, Modifier.fillMaxWidth(), actions.sendCopied)
 }
