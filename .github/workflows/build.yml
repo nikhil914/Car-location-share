@@ -29,26 +29,42 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
 
+      # RELEASE_* secrets win when set; otherwise the original SIGNING_* pair.
       - name: Restore signing key
         env:
+          RELEASE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PW: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PW: ${{ secrets.RELEASE_KEY_PASSWORD }}
           KEY_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          KEY_PW: ${{ secrets.SIGNING_PASSWORD }}
         run: |
-          if [ -n "$KEY_B64" ]; then
+          if [ -n "$RELEASE_B64" ]; then
+            echo "$RELEASE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            STORE_PW=$RELEASE_STORE_PW; ALIAS=${RELEASE_ALIAS:-sendtocar}; KEY_PW_USE=${RELEASE_KEY_PW:-$RELEASE_STORE_PW}
+            echo "Signing with the RELEASE_* secrets"
+          elif [ -n "$KEY_B64" ]; then
             echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            echo "SIGNING_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            STORE_PW=$KEY_PW; ALIAS=sendtocar; KEY_PW_USE=$KEY_PW
+            echo "Signing with the SIGNING_* secrets"
           else
-            echo "::warning::No SIGNING_KEYSTORE_BASE64 secret: the APK is debug-signed and will not be released."
+            echo "::warning::No release keystore secret: the APK is debug-signed and will not be released."
+            exit 0
           fi
+          {
+            echo "SIGNING_KEYSTORE=$RUNNER_TEMP/release.jks"
+            echo "SIGNING_STORE_PASSWORD=$STORE_PW"
+            echo "SIGNING_ALIAS=$ALIAS"
+            echo "SIGNING_KEY_PASSWORD=$KEY_PW_USE"
+          } >> "$GITHUB_ENV"
+          # Public certificate fingerprint only, to confirm which key signs.
+          keytool -list -v -keystore "$RUNNER_TEMP/release.jks" -storepass "$STORE_PW" -alias "$ALIAS" | grep -E "Alias name|SHA256:"
 
       - name: Test, lint and build
-        env:
-          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: ./gradlew testDebugUnitTest lintDebug assembleRelease
 
       - name: Build the Google Play bundle (signed only)
         if: env.SIGNING_KEYSTORE != ''
-        env:
-          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: |
           ./gradlew bundleRelease
           VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
@@ -67,6 +83,18 @@ jobs:
           name: SendToCar-play-bundle
           path: play-upload/
           retention-days: 90
+
+      # Same files on a branch, for fetching with git where artifact downloads are blocked.
+      - name: Push the bundle to the play-bundle-output branch
+        if: env.SIGNING_KEYSTORE != ''
+        run: |
+          cd play-upload
+          git init -q -b play-bundle-output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Play bundle from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" play-bundle-output
 
       - name: Name the APK
         id: apk

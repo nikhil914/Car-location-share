@@ -21,15 +21,16 @@ android {
         versionName = "1.0.0"
     }
 
-    // Release key comes from CI secrets (SIGNING_KEYSTORE_BASE64 / SIGNING_PASSWORD), never from git.
+    // Release key comes from CI secrets (RELEASE_KEYSTORE_* or SIGNING_KEYSTORE_BASE64 / SIGNING_PASSWORD), never from git.
     // Every release must use the same key or Android refuses the update.
     val keystore = System.getenv("SIGNING_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
     signingConfigs {
         if (keystore != null) create("release") {
             storeFile = keystore
-            storePassword = System.getenv("SIGNING_PASSWORD")
-            keyAlias = System.getenv("SIGNING_ALIAS") ?: "sendtocar"
-            keyPassword = System.getenv("SIGNING_PASSWORD")
+            storePassword = System.getenv("SIGNING_STORE_PASSWORD") ?: System.getenv("SIGNING_PASSWORD")
+            keyAlias = System.getenv("SIGNING_ALIAS")?.takeIf { it.isNotBlank() } ?: "sendtocar"
+            keyPassword = System.getenv("SIGNING_KEY_PASSWORD")?.takeIf { it.isNotBlank() }
+                ?: System.getenv("SIGNING_STORE_PASSWORD") ?: System.getenv("SIGNING_PASSWORD")
         }
     }
 
@@ -46,7 +47,7 @@ android {
 
     // The Play bundle is never debug-signed.
     tasks.matching { it.name == "bundleRelease" }.configureEach {
-        doFirst { if (keystore == null) throw GradleException("bundleRelease needs SIGNING_KEYSTORE and SIGNING_PASSWORD") }
+        doFirst { if (keystore == null) throw GradleException("bundleRelease needs a release keystore (SIGNING_KEYSTORE) and its passwords") }
     }
 
     compileOptions {
