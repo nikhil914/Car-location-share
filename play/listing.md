@@ -63,12 +63,12 @@ installed", but you asked for no other brands, so it is left out.
 | --- | --- | --- |
 | App icon | `graphics/icon-512.png` | 512 x 512 PNG, full square (Play rounds the corners) |
 | Feature graphic | `graphics/feature-1024x500.png` | 1024 x 500, no transparency |
-| Phone screenshots | `screenshots/01-…png` to `screenshots/07-…png`, in this order | 16:9 or 9:16, 320 to 3840 px |
+| Phone screenshots | `screenshots/01-car-navigate-card.png` … `07-car-daylight.png`, in file order | 24-bit PNG, 16:9 or 9:16, 320 to 3840 px |
 
 The screenshots come from the release APK running on two emulators: a 1280 x 720 Android 8.1
 "head unit" and an Android 16 phone. The phone really sends each place to the car over Wi-Fi (see
 `tools/screenshots.sh`). The places in the car's history were posted to the car's receiver by the
-script in the same wire format, dated a few hours earlier.
+script in the same wire format, dated a few hours earlier. For the shots the car's map app is set to "Ask every time", so no other company's app name appears.
 
 ## Category and tags
 
