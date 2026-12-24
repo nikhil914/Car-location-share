@@ -46,7 +46,10 @@ echo "Pairing code: $CODE"
 [ ${#CODE} -eq 8 ] || fail "pairing code not found"
 # Store shots name no other company's app: the car asks which map app to open.
 $UI $C tap "Navigation" || fail "navigation tab"
-$UI $C tap "Ask every time" || fail "ask every time"
+$UI $C tap "Ask every time" 4 || {
+  adb -s $C shell input swipe 800 620 800 180 400; sleep 1
+  $UI $C tap "Ask every time" 10 || fail "ask every time"
+}
 sleep 1
 adb -s $C shell input keyevent 4
 sleep 2
