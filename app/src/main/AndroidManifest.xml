@@ -127,7 +127,7 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
-            android:taskAffinity="com.nik.sendtocar.takeover"
+            android:taskAffinity="com.redbrickdev.sendtocar.takeover"
             android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
 
         <!-- Downloads Google's QR scanner module at install instead of on first use. -->
@@ -162,7 +162,7 @@
             android:exported="true"
             android:excludeFromRecents="true"
             android:noHistory="true"
-            android:taskAffinity="com.nik.sendtocar.launcher"
+            android:taskAffinity="com.redbrickdev.sendtocar.launcher"
             android:label="Navigation (Send to Car)"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
@@ -178,7 +178,7 @@
             android:exported="true"
             android:excludeFromRecents="true"
             android:noHistory="true"
-            android:taskAffinity="com.nik.sendtocar.usb"
+            android:taskAffinity="com.redbrickdev.sendtocar.usb"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
                 <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />

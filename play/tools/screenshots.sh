@@ -8,7 +8,9 @@ APK=$1
 OUT=$2
 C=emulator-5554
 P=emulator-5556
-PKG=com.nik.sendtocar
+PKG=com.redbrickdev.sendtocar
+# Kotlin classes keep the com.nik.sendtocar namespace, so components need full class names.
+CLS=com.nik.sendtocar
 UI="python3 $(dirname "$0")/ui.py"
 mkdir -p "$OUT/listing" "$OUT/qa"
 FAILED=()
@@ -34,7 +36,7 @@ demo $C; demo $P
 endstep
 
 step "Car: first run"
-adb -s $C shell am start -W -n $PKG/.MainActivity
+adb -s $C shell am start -W -n $PKG/$CLS.MainActivity
 $UI $C tap "The car (head unit)" 30 || fail "car role button"
 sleep 4
 shot $C "$OUT/qa/car-first-dashboard.png"
@@ -71,14 +73,14 @@ place $((now - 2 * 3600000)) 24.4128 54.4750 "Sheikh Zayed Grand Mosque"
 endstep
 
 step "Phone: pair by the QR link and test every channel"
-adb -s $P shell "am start -W -n $PKG/.MainActivity -a android.intent.action.VIEW -d 'sendtocar://pair?c=$CODE&ip=10.0.2.2'"
+adb -s $P shell "am start -W -n $PKG/$CLS.MainActivity -a android.intent.action.VIEW -d 'sendtocar://pair?c=$CODE&ip=10.0.2.2'"
 $UI $P grep 'Delivered via' 60 || fail "phone ping not delivered"
 sleep 3
 shot $P "$OUT/listing/phone-home.png"
 endstep
 
 step "Phone shares a place, the car shows the card"
-adb -s $P shell "am start -n $PKG/.ShareActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Qasr Al Watan https://maps.google.com/?q=24.4619,54.3053'"
+adb -s $P shell "am start -n $PKG/$CLS.ShareActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Qasr Al Watan https://maps.google.com/?q=24.4619,54.3053'"
 for i in $(seq 1 8); do shot $P "$OUT/qa/phone-sheet-$i.png"; sleep 0.6; done &
 SHEETS=$!
 for i in $(seq 1 40); do resumed $C | grep -q TakeoverActivity && break; sleep 0.5; done
@@ -92,7 +94,7 @@ sleep 8
 endstep
 
 step "Car: dashboard, destinations, settings"
-adb -s $C shell am start -W -n $PKG/.MainActivity
+adb -s $C shell am start -W -n $PKG/$CLS.MainActivity
 sleep 4
 shot $C "$OUT/listing/car-dashboard.png"
 $UI $C tap "History" && sleep 2 && shot $C "$OUT/listing/car-destinations.png" || fail "destinations"
@@ -112,21 +114,21 @@ shot $P "$OUT/qa/phone-app-drawer.png"
 adb -s $P shell input keyevent 3
 adb -s $P shell settings put system accelerometer_rotation 0
 adb -s $P shell settings put system user_rotation 1
-adb -s $P shell am start -W -n $PKG/.MainActivity; sleep 3
+adb -s $P shell am start -W -n $PKG/$CLS.MainActivity; sleep 3
 shot $P "$OUT/qa/phone-landscape.png"
 adb -s $P shell settings put system user_rotation 0; sleep 2
 adb -s $P shell settings put system font_scale 1.3; sleep 1
 adb -s $P shell am force-stop $PKG
-adb -s $P shell am start -W -n $PKG/.MainActivity; sleep 3
+adb -s $P shell am start -W -n $PKG/$CLS.MainActivity; sleep 3
 shot $P "$OUT/qa/phone-text-130.png"
 adb -s $P shell settings put system font_scale 1.0
 adb -s $P shell wm size 720x1280; adb -s $P shell wm density 320; sleep 2
 adb -s $P shell am force-stop $PKG
-adb -s $P shell am start -W -n $PKG/.MainActivity; sleep 3
+adb -s $P shell am start -W -n $PKG/$CLS.MainActivity; sleep 3
 shot $P "$OUT/qa/phone-small-360dp.png"
 adb -s $P shell wm size reset; adb -s $P shell wm density reset
 adb -s $P shell cmd connectivity airplane-mode enable; sleep 3
-adb -s $P shell "am start -n $PKG/.ShareActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Corniche Beach 24.4769, 54.3317'"
+adb -s $P shell "am start -n $PKG/$CLS.ShareActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Corniche Beach 24.4769, 54.3317'"
 sleep 20
 shot $P "$OUT/qa/phone-offline-share.png"
 adb -s $P shell cmd connectivity airplane-mode disable

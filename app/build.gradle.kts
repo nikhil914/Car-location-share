@@ -12,7 +12,8 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.nik.sendtocar"
+        // The Play package; the Kotlin namespace above stays com.nik.sendtocar.
+        applicationId = "com.redbrickdev.sendtocar"
         minSdk = 23
         targetSdk = 36
         // Bump both for every release: CI publishes v<versionName> when that tag doesn't exist yet,

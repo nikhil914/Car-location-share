@@ -22,12 +22,16 @@ offer **Navigate (Waze)** and **Other app** (pick any installed map app).
 Do this on both the phone and the car unit. Every release is signed with the same key, so
 updates install over the previous version.
 
+1.0.0 changed the package to `com.redbrickdev.sendtocar` (the Google Play package). Android treats it
+as a new app, so 0.x does not update to it: install 1.0.0, pair again, uninstall the old app.
+
 ## Google Play
 
 The Play listing, graphics, App content answers and the Play Console steps are in [`play/`](play/)
 (start with [`play/CHECKLIST.md`](play/CHECKLIST.md)). The Play app uses the same package and,
-with Play App Signing set up from this key, the same signature, so Play and Obtainium installs
-update each other. Privacy policy: https://nikhil914.github.io/send-to-car/privacy/
+with Play App Signing set up from the original key, the same signature, so Play and Obtainium
+installs update each other. CI signs the Play bundle with the separate upload key from the
+`RELEASE_*` secrets. Privacy policy: https://nikhil914.github.io/send-to-car/privacy/
 
 ## Keeping the car receiver running
 
@@ -118,7 +122,7 @@ Bump `versionCode` and `versionName` in `app/build.gradle.kts` and push to `main
 builds, signs and publishes release `v<versionName>` if it doesn't exist yet.
 
 Signing needs two repository secrets (Settings → Secrets and variables → Actions):
-`SIGNING_KEYSTORE_BASE64` and `SIGNING_PASSWORD`. Without them, CI still builds a debug-signed
+`SIGNING_KEYSTORE_BASE64` and `SIGNING_PASSWORD` (the APK key). The Play bundle uses `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD` when set. Without them, CI still builds a debug-signed
 APK as an artifact but publishes no release.
 
 With the key present, CI also builds the signed Play bundle and uploads it with R8's

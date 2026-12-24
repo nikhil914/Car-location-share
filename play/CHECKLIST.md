@@ -3,9 +3,14 @@
 Do these in order. Text to paste is in `listing.md`, `app-content.md` and `testing.md` (same folder).
 
 > **The package name can never change.** The first bundle you upload fixes it as
-> `com.nik.sendtocar` for this app forever. Every later update must use it, it can't be renamed,
-> and it can't be reused by another app, even if you delete this one. It is also what Obtainium
-> installs, so keeping it lets Play and Obtainium update the same app.
+> `com.redbrickdev.sendtocar` for this app forever. Every later update must use it, it can't be
+> renamed, and it can't be reused by another app, even if you delete this one.
+
+> **1.0.0 is a new app on your devices.** The package changed from `com.nik.sendtocar`, so
+> Android treats 1.0.0 as a different app: the old one does not update to it. On the phone and the
+> car: install 1.0.0 (Obtainium picks it up from the GitHub release), pair again, then uninstall
+> the old Send to Car. If the car's FYT whitelist (`/oem/app/pwctl_config.xml`) lists
+> `com.nik.sendtocar`, add `com.redbrickdev.sendtocar` there too.
 
 ## 1. Merge and get the bundle
 
@@ -55,31 +60,44 @@ Policy and programs → **App content**. Fill each form with the answers in `app
 12. Foreground service permissions: connectedDevice. Record the short video first (see
     `app-content.md`), upload it to YouTube as unlisted, paste the link.
 
-## 5. App signing: use your existing key
+## 5. App signing: keep your existing key, register the new upload key
 
-This keeps Play installs and your Obtainium installs signed with the same key, so either can
-update the other and pairing is kept. If you let Google generate a new key instead, the Play app
-and the GitHub app can't update each other; switching means uninstalling and pairing again.
+CI signs two ways (check the "Restore signing keys" step log):
 
-When you create the first release (step 6), Play asks how to sign:
+- The GitHub/Obtainium APK: the original key, SHA-256 `5C:54:40:EC:…:FD:B7:EF`.
+- The Play bundle: your new `RELEASE_*` key, SHA-256 `0F:E4:42:C5:…:75:14:ED:FA`. This is the
+  **upload key**.
+
+Recommended: make the original key the app signing key, so Play installs and Obtainium installs
+have the same signature and can update each other. When you create the first release (step 6),
+Play asks how to sign:
 
 1. Choose **Use a different key** (or "Change app signing key") → **Export and upload a key from
    Java keystore**.
-2. Download `pepk.jar` and the encryption public key (`encryption_public_key.pem`) that the page offers.
-3. On your PC, with `release.jks` (project files `car-location-share/signing/`) in the same folder:
+2. Download `pepk.jar` and `encryption_public_key.pem` from that page.
+3. On your PC, with the original `release.jks` (project files `car-location-share/signing/`) in the
+   same folder:
 
 ```
 java -jar pepk.jar --keystore=release.jks --alias=sendtocar --output=sendtocar-signing-key.zip --include-cert --rsa-aes-encryption --encryption-key-path=encryption_public_key.pem
 ```
 
-   Enter `SIGNING_PASSWORD` for both the store and the key password.
-4. Upload `sendtocar-signing-key.zip`. Don't register a separate upload key: CI signs the bundle
-   with this same key.
-5. Delete `sendtocar-signing-key.zip` afterwards. Never commit it or the keystore.
+   Enter `SIGNING_PASSWORD` for both the store and the key password. Upload the zip.
+4. Tick **upload a certificate for your upload key** and upload the certificate of the new key.
+   Make it from the keystore you stored in `RELEASE_KEYSTORE_BASE64`:
 
-The key's SHA-256 certificate fingerprint should read
-`5C:54:40:EC:D3:2A:ED:53:05:D6:F0:8D:53:62:FB:0C:3B:86:69:23:C8:06:F9:15:3B:72:47:AC:04:FD:B7:EF`
-under Setup → App signing once it's done.
+```
+keytool -export -rfc -keystore YOUR_NEW_KEYSTORE.jks -alias YOUR_RELEASE_KEY_ALIAS -file upload_certificate.pem
+```
+
+5. Delete `sendtocar-signing-key.zip` afterwards. Never commit it or either keystore.
+
+Under Setup → App signing you should then see the app signing key `5C:54:40:EC:…` and the upload
+key `0F:E4:42:C5:…`.
+
+Simpler but not recommended: let Google generate the app signing key and use the bundle as is (the
+new key becomes the upload key automatically). Then a phone with the Obtainium build can't update
+from Play or back; it has to uninstall and pair again.
 
 ## 6. Internal testing
 

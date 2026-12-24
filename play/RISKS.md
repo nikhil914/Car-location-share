@@ -69,8 +69,10 @@ the bundle has no native libraries (so the 16 KB page rule doesn't apply).
 
 ## Things you might trip on
 
-- The first upload fixes the package name `com.nik.sendtocar` for good.
+- The first upload fixes the package name `com.redbrickdev.sendtocar` for good.
+- The package changed from `com.nik.sendtocar`: existing installs don't update to 1.0.0. Install 1.0.0 next to the old app, pair again, then uninstall the old one. While both are installed, Android asks which one opens the pairing link and which one gets Share.
 - If you choose "Google-generated key" in Play App Signing, Play and Obtainium installs can't
   update each other.
+- The Obtainium APK must stay on the original key; CI keeps it there. Only the Play bundle uses the new `RELEASE_*` key.
 - The PR description shows a footer line added automatically by the tool that opened the PR.
   Delete it in the GitHub editor if you like; GitHub keeps the first version in the edit history.
