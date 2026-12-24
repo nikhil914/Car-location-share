@@ -21,7 +21,7 @@ android {
         versionName = "1.0.0"
     }
 
-    // Release key comes from CI secrets (RELEASE_KEYSTORE_* or SIGNING_KEYSTORE_BASE64 / SIGNING_PASSWORD), never from git.
+    // Release key comes from CI secrets, never from git. CI passes a different keystore for the Play bundle (upload key).
     // Every release must use the same key or Android refuses the update.
     val keystore = System.getenv("SIGNING_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
     signingConfigs {

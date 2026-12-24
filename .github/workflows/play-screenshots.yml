@@ -32,23 +32,13 @@ jobs:
 
       - name: Restore signing key
         env:
-          RELEASE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
-          RELEASE_STORE_PW: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
-          RELEASE_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
-          RELEASE_KEY_PW: ${{ secrets.RELEASE_KEY_PASSWORD }}
           KEY_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
           KEY_PW: ${{ secrets.SIGNING_PASSWORD }}
         run: |
-          if [ -n "$RELEASE_B64" ]; then
-            echo "$RELEASE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            printf 'SIGNING_STORE_PASSWORD=%s\nSIGNING_ALIAS=%s\nSIGNING_KEY_PASSWORD=%s\n' "$RELEASE_STORE_PW" "${RELEASE_ALIAS:-sendtocar}" "${RELEASE_KEY_PW:-$RELEASE_STORE_PW}" >> "$GITHUB_ENV"
-          elif [ -n "$KEY_B64" ]; then
+          if [ -n "$KEY_B64" ]; then
             echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            printf 'SIGNING_STORE_PASSWORD=%s\n' "$KEY_PW" >> "$GITHUB_ENV"
-          else
-            exit 0
+            printf 'SIGNING_KEYSTORE=%s\nSIGNING_STORE_PASSWORD=%s\n' "$RUNNER_TEMP/release.jks" "$KEY_PW" >> "$GITHUB_ENV"
           fi
-          echo "SIGNING_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
       - name: Build the release APK (R8 on, as shipped)
         run: ./gradlew assembleRelease
