@@ -128,11 +128,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v${{ steps.apk.outputs.version }}"
+          APK="${{ steps.apk.outputs.file }}"
+          # The Play bundle rides along for Play Console uploads; Obtainium only picks the .apk.
+          AAB=$(ls play-upload/*.aab 2>/dev/null | head -1)
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "$TAG already released; bump versionName/versionCode to publish."
+            if [ -n "$AAB" ] && ! gh release view "$TAG" --json assets --jq '.assets[].name' | grep -q '\.aab$'; then
+              gh release upload "$TAG" "$AAB"
+              echo "Added $(basename "$AAB") to $TAG."
+            else
+              echo "$TAG already released; bump versionName/versionCode to publish."
+            fi
             exit 0
           fi
-          gh release create "$TAG" "${{ steps.apk.outputs.file }}" --target "${{ github.sha }}" \
+          NOTES="Install the same APK on the phone and on the car unit. SHA-256: \`$(sha256sum "$APK" | cut -d' ' -f1)\`"
+          if [ -n "$AAB" ]; then
+            NOTES="$NOTES"$'\n\n'"The .aab is the Google Play bundle (upload key), for Play Console only."
+          fi
+          gh release create "$TAG" "$APK" $AAB --target "${{ github.sha }}" \
             --title "Send to Car ${{ steps.apk.outputs.version }}" \
-            --notes "Install the same APK on the phone and on the car unit. SHA-256: \`$(sha256sum "${{ steps.apk.outputs.file }}" | cut -d' ' -f1)\`" \
-            --generate-notes
+            --notes "$NOTES" --generate-notes
