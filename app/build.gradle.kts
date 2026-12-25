@@ -14,12 +14,12 @@ android {
     defaultConfig {
         // The Play package; the Kotlin namespace above stays com.nik.sendtocar.
         applicationId = "com.redbrickdev.sendtocar"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 36
         // Bump both for every release: CI publishes v<versionName> when that tag doesn't exist yet,
         // and Obtainium updates from those releases. Google Play also refuses a versionCode it has seen.
-        versionCode = 12
-        versionName = "1.0.0"
+        versionCode = 13
+        versionName = "1.0.1"
     }
 
     // Release key comes from CI secrets, never from git. CI passes a different keystore for the Play bundle (upload key).

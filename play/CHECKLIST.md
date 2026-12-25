@@ -1,4 +1,4 @@
-# Play Console checklist for Send to Car 1.0.0
+# Play Console checklist for Send to Car 1.0.1
 
 Do these in order. Text to paste is in `listing.md`, `app-content.md` and `testing.md` (same folder).
 
@@ -15,10 +15,12 @@ Do these in order. Text to paste is in `listing.md`, `app-content.md` and `testi
 ## 1. Merge and get the bundle
 
 1. Merge #6 (encrypted relay) and this PR into `main` (or just this PR, which contains #6).
-2. CI on `main` publishes GitHub release `v1.0.0` for Obtainium and uploads the artifact
+2. CI on `main` publishes GitHub release `v1.0.1` for Obtainium and uploads the artifact
    **SendToCar-play-bundle** (Actions → the "Build and release" run on main → Artifacts). Download it.
-   It holds `SendToCar-1.0.0-12.aab` and `mapping-1.0.0-12.txt`.
-3. Keep `mapping-1.0.0-12.txt` with your release files. Play also reads it from inside the bundle.
+   It holds `SendToCar-1.0.1-13.aab` and `mapping-1.0.1-13.txt`.
+3. Keep `mapping-1.0.1-13.txt` with your release files. Play also reads it from inside the bundle.
+
+Minimum Android version is 7.0 (API 24) since 1.0.1: Play's automatic protection needs it.
 
 ## 2. Create the app
 
@@ -105,8 +107,8 @@ Test and release → Testing → **Internal testing**:
 
 1. Testers tab: create an email list with your own account(s). Copy the opt-in link and accept it
    on your phone.
-2. Create new release → signing (step 5) → upload `SendToCar-1.0.0-12.aab`.
-3. Release name: `1.0.0 (12)`. Release notes: paste from `listing.md` inside `<en-US>` tags if
+2. Create new release → signing (step 5) → upload `SendToCar-1.0.1-13.aab`.
+3. Release name: `1.0.1 (13)`. Release notes: paste from `listing.md` inside `<en-US>` tags if
    Play shows them.
 4. Next → Save → Start rollout to Internal testing.
 5. Install from the opt-in link on your phone. Check it updates over the Obtainium build (it should
@@ -119,7 +121,7 @@ Test and release → Testing → **Closed testing** → Create track (or use "Al
 1. Countries: [FILL IN].
 2. Testers: an email list or Google Group with at least 14 people (12 are needed; spares cover drop-outs).
 3. Feedback URL or email: your feedback form (questions in `testing.md`).
-4. Create release → add from library → `1.0.0 (12)` → same notes → Save → Send for review.
+4. Create release → add from library → `1.0.1 (13)` → same notes → Save → Send for review.
 5. After review, send the invite message from `testing.md` with the opt-in link.
 6. Wait until 12 or more testers have been opted in for 14 days in a row. Dashboard shows the count.
 
@@ -130,7 +132,7 @@ what really happened in the test.
 
 ## 9. Production
 
-After approval: Test and release → **Production** → Create release → add `1.0.0 (12)` from the
+After approval: Test and release → **Production** → Create release → add `1.0.1 (13)` from the
 library (or the newest closed-test build) → **Staged rollout 10%** → Save → Send for review.
 Raise to 25%, 50%, 100% over a few days if Android vitals and reviews look fine.
 

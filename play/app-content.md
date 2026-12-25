@@ -1,6 +1,6 @@
 # App content answers (Play Console → Policy and programs → App content)
 
-Each answer says which file or library proves it. Version checked: 1.0.0 (versionCode 12).
+Each answer says which file or library proves it. Version checked: 1.0.1 (versionCode 13).
 
 ## Privacy policy
 

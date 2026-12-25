@@ -46,7 +46,7 @@ PRIVATE BY DESIGN
 • Phone and car are paired with a code only they know. Places sent over the internet are encrypted with that code.
 
 MADE FOR HEAD UNITS
-Send to Car runs on Android 6.0 and newer, including Android 8 head units. The car receiver runs in the background, starts with the unit, and comes back if Android stops it. Some head units close every app when the ignition goes off; the settings screen shows if yours does and what to change.
+Send to Car runs on Android 7.0 and newer, including Android 8 head units. The car receiver runs in the background, starts with the unit, and comes back if Android stops it. Some head units close every app when the ignition goes off; the settings screen shows if yours does and what to change.
 
 A full-screen card is easier to read than a notification, which many head units never show.
 
@@ -89,7 +89,7 @@ script in the same wire format, dated a few hours earlier. For the shots the car
 https://nikhil914.github.io/send-to-car/privacy/
 ```
 
-## Release notes for 1.0.0 (368 / 500)
+## Release notes for 1.0.1 (368 / 500)
 
 ```
 First release on Google Play.
